@@ -1,0 +1,725 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Elige un destino entre tres ramales que comparten el primer tramo de la ruta.">
+  <title>Ruta con ramificaciones · Laboratorio de trayectorias</title>
+  <style>
+:root {
+  color-scheme: dark;
+  font-family: system-ui, sans-serif;
+  color: #edf4f5;
+  background: #0b1018;
+  --muted: #a7b7c4;
+  --panel: #111a26;
+  --line: #293749;
+  --accent: #c9f775;
+}
+* { box-sizing: border-box; }
+body { margin: 0; }
+a { color: inherit; }
+button, input, select { font: inherit; }
+a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible, canvas:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 4px;
+}
+header { border-bottom: 1px solid var(--line); }
+.topbar, main, footer { width: min(1280px, calc(100% - 64px)); margin-inline: auto; }
+.topbar { min-height: 68px; display: flex; align-items: center; justify-content: space-between; gap: 20px; }
+.brand { font-weight: 750; text-decoration: none; display: flex; align-items: center; gap: 12px; }
+.brand-icon { display: inline-grid; place-items: center; width: 30px; height: 30px; background: var(--accent); border-radius: 7px; color: #172314; }
+.brand-icon::before { content: ""; width: 13px; height: 8px; border: solid currentColor; border-width: 0 0 2px 2px; transform: skew(-25deg) rotate(-20deg); }
+.topbar nav { display: flex; align-items: center; gap: 18px; }
+.topbar nav a { font-size: .875rem; color: var(--muted); }
+.topbar nav a:hover { color: var(--accent); }
+main { padding-block: clamp(30px, 5vw, 66px); }
+.intro { margin-bottom: 25px; }
+h1 { margin: 0 0 12px; font-size: clamp(2.35rem, 6vw, 5rem); line-height: .99; letter-spacing: -.065em; text-wrap: balance; }
+.intro p { color: var(--muted); max-width: 68ch; margin: 0; line-height: 1.55; }
+.workspace { display: grid; grid-template-columns: minmax(0, 1fr) minmax(256px, 294px); gap: 16px; align-items: start; }
+.viewport, .settings { border: 1px solid var(--line); background: var(--panel); border-radius: 16px; min-width: 0; overflow: hidden; }
+.viewport-top { padding: 15px 19px; display: flex; align-items: center; justify-content: space-between; gap: 10px; border-bottom: 1px solid var(--line); }
+.viewport-top h2, .settings h2 { margin: 0; font-size: 1rem; }
+.legend { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px 13px; font-size: .875rem; color: var(--muted); }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+.legend i { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
+.stage { position: relative; background: #0c1421 radial-gradient(ellipse at 53% 24%, #182638, transparent 70%); }
+canvas { width: 100%; height: clamp(280px, 41vw, 490px); display: block; touch-action: pan-y; cursor: grab; }
+canvas:active { cursor: grabbing; }
+.transport { display: grid; grid-template-columns: max-content minmax(0, 1fr) max-content; gap: 12px; align-items: center; padding: 13px 16px; border-top: 1px solid var(--line); }
+.transport output { min-width: 4ch; text-align: right; }
+button { background: #1b2837; border: 1px solid #3a4d60; color: #edf4f5; border-radius: 8px; padding: 8px 11px; cursor: pointer; }
+button:hover { border-color: var(--accent); }
+#play { color: #182415; background: var(--accent); border-color: transparent; min-width: 112px; font-weight: 700; }
+.settings { padding: 18px; }
+.controls { display: grid; gap: 13px; margin-block: 16px; }
+.control { display: grid; gap: 5px; min-width: 0; }
+.control label { color: #e2ebf0; font-size: .875rem; display: flex; justify-content: space-between; gap: 5px; }
+output, dd { font-variant-numeric: tabular-nums; }
+.control output { color: var(--accent); }
+input[type="range"] { width: 100%; accent-color: var(--accent); margin: 0; min-height: 19px; cursor: pointer; }
+input[type="number"], select { width: 100%; color: #edf4f5; background: #0c1421; border: 1px solid #3a4d60; border-radius: 6px; padding: 6px 9px; }
+select { appearance: none; padding-right: 32px; background-image: linear-gradient(45deg, transparent 50%, #a7b7c4 50%), linear-gradient(135deg, #a7b7c4 50%, transparent 50%); background-position: calc(100% - 15px) 50%, calc(100% - 10px) 50%; background-size: 5px 5px; background-repeat: no-repeat; }
+.view-controls { padding-top: 13px; margin-top: 15px; border-top: 1px solid var(--line); display: grid; gap: 8px; }
+.check { display: flex; align-items: center; gap: 7px; color: var(--muted); font-size: .875rem; }
+.check input { accent-color: var(--accent); }
+.metrics { padding-top: 12px; margin: 12px 0 0; border-top: 1px solid var(--line); display: grid; gap: 7px; }
+.metrics div { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+dt { color: var(--muted); font-size: .875rem; }
+dd { margin: 0; font-size: .875rem; text-align: right; }
+.note { margin: 12px 2px 0; font-size: .875rem; color: var(--muted); line-height: 1.5; }
+.examples { margin-top: 55px; }
+.examples-head { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 15px; }
+.examples h2 { margin: 0; font-size: clamp(1.6rem, 4vw, 2.35rem); letter-spacing: -.04em; }
+.examples-head a { color: var(--accent); font-size: .875rem; }
+.cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; list-style: none; padding: 0; margin: 0; }
+.cards a { display: block; height: 100%; padding: 15px; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; text-decoration: none; }
+.cards a:hover { border-color: var(--card-accent); }
+.cards strong { display: block; margin-bottom: 5px; }
+.cards span { color: var(--muted); display: block; font-size: .875rem; line-height: 1.5; }
+.cards canvas { height: 46px; margin-bottom: 10px; touch-action: auto; cursor: inherit; }
+footer { padding: 18px 0 25px; border-top: 1px solid var(--line); color: var(--muted); font-size: .875rem; }
+footer a:hover { color: var(--accent); }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
+@media (max-width: 830px) {
+  .topbar, main, footer { width: calc(100% - 32px); }
+  .workspace { grid-template-columns: minmax(0, 1fr); }
+  .controls { grid-template-columns: repeat(auto-fit, minmax(min(100%, 170px), 1fr)); }
+  .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 460px) {
+  .viewport-top { align-items: flex-start; padding-inline: 12px; }
+  .legend { gap: 4px 8px; }
+  .transport { gap: 7px; padding-inline: 10px; }
+  #play { min-width: 93px; padding-inline: 7px; }
+  .topbar nav { gap: 9px; }
+  .cards { grid-template-columns: 1fr; }
+}
+:root { --accent: #ff9abd; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="topbar">
+      <a class="brand" href="index.html">
+        <span class="brand-icon" aria-hidden="true"></span> Trayectorias 3D
+      </a>
+      <nav aria-label="Navegación de la colección">
+        <a href="index.html#ejemplos">Ejemplos</a>
+        
+      </nav>
+    </div>
+  </header>
+  <main id="principal">
+    <div class="intro">
+      <h1>Ruta con ramificaciones</h1>
+      <p>Elige un destino entre tres ramales que comparten el primer tramo de la ruta.</p>
+    </div>
+    <div class="workspace">
+      <section class="viewport" aria-labelledby="graph-title">
+        <div class="viewport-top">
+          <h2 id="graph-title">Vista 3D</h2>
+          <div id="legend" class="legend" aria-label="Leyenda"></div>
+        </div>
+        <div class="stage">
+          <canvas id="graph" tabindex="0" aria-label="Gráfico de la trayectoria en tres ejes" aria-describedby="note">
+            Representación visual de la curva en X, Y y Z.
+          </canvas>
+        </div>
+        <div class="transport">
+          <button id="play" type="button">Reproducir</button>
+          <label class="sr-only" for="progress">Progreso de la animación</label>
+          <input id="progress" type="range" min="0" max="1000" step="1" value="0">
+          <output id="percent" aria-hidden="true">0 %</output>
+        </div>
+      </section>
+      <aside class="settings" aria-labelledby="settings-title">
+        <h2 id="settings-title">Parámetros</h2>
+        <div class="controls" id="controls"></div>
+        <div id="actions"></div>
+        <div class="view-controls">
+          <div class="control">
+            <label for="angle">Giro de la vista <output id="angle-value" for="angle" aria-hidden="true">16°</output></label>
+            <input id="angle" type="range" min="-180" max="180" step="1" value="16">
+          </div>
+          <label class="check"><input id="show-nodes" type="checkbox" checked> Mostrar puntos de control</label>
+        </div>
+        <dl class="metrics" id="metrics"></dl>
+      </aside>
+    </div>
+    <p class="note" id="note">Cada ramal comparte los primeros seis segmentos completos. El móvil sigue únicamente el destino que elijas.</p>
+    <noscript><p>Activa JavaScript para usar los controles y la animación.</p></noscript>
+
+  </main>
+  <footer>Basado en <a href="https://github.com/James20i789/Animaciones-JS/blob/main/animaci%C3%B3n.js">Animaciones-JS de James20i789</a>.</footer>
+  <script>
+'use strict';
+
+const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
+const add = (a, b) => a.map((value, axis) => value + b[axis]);
+const subtract = (a, b) => a.map((value, axis) => value - b[axis]);
+const multiply = (point, scale) => point.map(value => value * scale);
+const mix = (a, b, amount) => add(a, multiply(subtract(b, a), amount));
+const distance = (a, b) => Math.hypot(...subtract(b, a));
+const TAU = 2 * Math.PI;
+const ORIGIN = [0, 0, 0];
+const normalize = point => {
+  const length = Math.hypot(...point);
+  return length > 1e-9 ? multiply(point, 1 / length) : [1, 0, 0];
+};
+
+function seededRandom(seed) {
+  let state = seed >>> 0;
+  return () => {
+    state = (Math.imul(1664525, state) + 1013904223) >>> 0;
+    return state / 4294967296;
+  };
+}
+
+// Adapta createWanderingPath del repositorio. La longitud y el destino son explícitos.
+function createWanderingPath({ start, direction, segments, length, jitter, seed, endPoint }) {
+  const random = seededRandom(seed);
+  const points = [start.slice()];
+  let current = start.slice();
+  let heading = normalize(direction);
+  const step = length / segments;
+  for (let segment = 0; segment < segments; segment += 1) {
+    const variation = heading.map(() => (random() - 0.5) * jitter);
+    heading = normalize(add(heading, variation));
+    current = add(current, multiply(heading, step));
+    points.push(current);
+  }
+  if (endPoint) {
+    const previous = points[points.length - 2];
+    const gap = distance(previous, endPoint);
+    const approach = multiply(normalize(subtract(endPoint, previous)), Math.min(step * 0.65, gap / 2));
+    points[points.length - 1] = subtract(endPoint, approach);
+    points.push(endPoint.slice());
+  }
+  return points;
+}
+
+// Interpolación Catmull–Rom centrípeta en coordenadas XYZ.
+function createCurve(points, closed) {
+  const count = points.length;
+  const segmentCount = closed ? count : count - 1;
+  const pointAt = index => {
+    if (closed) return points[(index + count) % count];
+    if (index < 0) return add(points[0], subtract(points[0], points[1]));
+    if (index >= count) return add(points[count - 1], subtract(points[count - 1], points[count - 2]));
+    return points[index];
+  };
+
+  return fraction => {
+    const position = clamp(fraction, 0, 1) * segmentCount;
+    const segment = Math.min(Math.floor(position), segmentCount - 1);
+    const local = position - segment;
+    const a = pointAt(segment - 1);
+    const b = pointAt(segment);
+    const c = pointAt(segment + 1);
+    const d = pointAt(segment + 2);
+    if (local === 0) return b;
+    if (local === 1) return c;
+    if (distance(b, c) < 1e-9) return b;
+    const t0 = 0;
+    const t1 = Math.max(1e-4, Math.sqrt(distance(a, b)));
+    const t2 = t1 + Math.sqrt(distance(b, c));
+    const t3 = t2 + Math.max(1e-4, Math.sqrt(distance(c, d)));
+    const t = t1 + (t2 - t1) * local;
+    const ab = mix(a, b, (t - t0) / (t1 - t0));
+    const bc = mix(b, c, (t - t1) / (t2 - t1));
+    const cd = mix(c, d, (t - t2) / (t3 - t2));
+    const abc = mix(ab, bc, (t - t0) / (t2 - t0));
+    const bcd = mix(bc, cd, (t - t1) / (t3 - t1));
+    return mix(abc, bcd, (t - t1) / (t2 - t1));
+  };
+}
+
+function makeTrack(points, options = {}) {
+  const atParameter = createCurve(points, options.closed);
+  const resolution = Math.max(480, points.length * 28);
+  const samples = [atParameter(0)];
+  const distances = [0];
+  for (let index = 1; index <= resolution; index += 1) {
+    const point = atParameter(index / resolution);
+    distances.push(distances[index - 1] + distance(samples[index - 1], point));
+    samples.push(point);
+  }
+  const total = distances[resolution];
+
+  function atDistance(fraction) {
+    if (fraction <= 0 || total === 0) return samples[0];
+    if (fraction >= 1) return samples[resolution];
+    const target = fraction * total;
+    let lower = 0;
+    let upper = resolution;
+    while (upper - lower > 1) {
+      const middle = (lower + upper) >> 1;
+      if (distances[middle] < target) lower = middle;
+      else upper = middle;
+    }
+    const span = distances[upper] - distances[lower];
+    const ratio = span > 0 ? (target - distances[lower]) / span : 0;
+    return mix(samples[lower], samples[upper], ratio);
+  }
+
+  return { ...options, points, samples, total, atDistance, atParameter };
+}
+
+const format = (value, digits = 1) => value.toLocaleString('es-PE', {
+  minimumFractionDigits: digits, maximumFractionDigits: digits
+});
+const units = value => format(value) + ' u';
+const wrap = value => ((value % 1) + 1) % 1;
+const range = (id, label, min, max, step, initial, unit = '') => ({ id, label, min, max, step, initial, unit, type: 'range' });
+const number = (id, label, min, max, initial) => ({ id, label, min, max, step: 1, initial, type: 'number' });
+const select = (id, label, values, initial = 0) => ({ id, label, values, initial, type: 'select' });
+const commonPath = (settings, extras = {}) => createWanderingPath({
+  start: [-8, 0, 0], direction: [1, 0.12, 0.08], segments: settings.segments ?? 13,
+  length: 17, jitter: settings.jitter ?? 0.65, seed: settings.seed ?? 42, ...extras
+});
+const defaultMarkers = (scene, progress) => scene.tracks.map(track => ({
+  point: track.atDistance(progress), color: track.color, label: track.marker
+}));
+
+const demo = ({
+  file: '08-ramificaciones.html',
+  title: 'Ruta con ramificaciones',
+  name: 'Ruta con ramificaciones',
+  description: 'Elige un destino entre tres ramales que comparten el primer tramo de la ruta.',
+  accent: '#ff9abd',
+  note: 'Cada ramal comparte los primeros seis segmentos completos. El móvil sigue únicamente el destino que elijas.',
+  controls: [
+    select('branch', 'Ramal activo', ['Norte', 'Centro', 'Sur'], 1),
+    range('spread', 'Apertura de los ramales', 2, 9, 0.25, 6, ' u'),
+    range('jitter', 'Variación del tramo inicial', 0, 1.6, 0.05, 0.6)
+  ],
+  build(values) {
+    const trunk = commonPath(values, { length: 10, segments: 7, seed: 345 });
+    const fork = trunk[trunk.length - 1];
+    const tracks = [-1, 0, 1].map((side, index) => {
+      const color = index === values.branch ? this.accent : '#8194a8';
+      const points = [...trunk,
+        add(fork, [2, side * 0.8, side * values.spread * 0.3]),
+        add(fork, [5, side * 1.6 + 0.5, side * values.spread * 0.75]),
+        add(fork, [8, side * 2.2, side * values.spread])
+      ];
+      return makeTrack(points, { color, name: ['Norte', 'Centro', 'Sur'][index], muted: index !== values.branch });
+    });
+    return { tracks, active: values.branch };
+  },
+  markers(scene, p) {
+    const selected = scene.tracks[scene.active];
+    return [{ point: selected.atDistance(p), color: selected.color, label: selected.name }];
+  },
+  metrics(scene) {
+    const selected = scene.tracks[scene.active];
+    return [['Ramal activo', selected.name], ['Longitud del ramal', units(selected.total)]];
+  }
+});
+
+const byId = id => document.getElementById(id);
+const canvas = byId('graph');
+const context = canvas.getContext('2d');
+const progressInput = byId('progress');
+const playButton = byId('play');
+const angleInput = byId('angle');
+const angleOutput = byId('angle-value');
+const showNodes = byId('show-nodes');
+const readout = byId('percent');
+const values = Object.fromEntries(demo.controls.map(control => [control.id, control.initial]));
+const fields = new Map();
+const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+const metricList = byId('metrics');
+let scene;
+let progress = 0;
+let angle = 16;
+let playing = false;
+let frame = 0;
+let lastTime = null;
+let width = 0;
+let height = 0;
+let project;
+let drag = null;
+
+demo.init?.(values);
+
+for (const control of demo.controls) {
+  const group = document.createElement('div');
+  group.className = 'control';
+  const label = document.createElement('label');
+  label.htmlFor = 'control-' + control.id;
+  label.textContent = control.label;
+  const input = document.createElement(control.type === 'select' ? 'select' : 'input');
+  input.id = label.htmlFor;
+  let output;
+  if (control.type === 'select') {
+    control.values.forEach((name, index) => input.add(new Option(name, index)));
+  } else {
+    input.type = control.type;
+    input.min = control.min;
+    input.max = control.max;
+    input.step = control.step;
+    if (control.type === 'range') {
+      output = document.createElement('output');
+      output.htmlFor = input.id;
+      output.setAttribute('aria-hidden', 'true');
+      label.append(output);
+    }
+  }
+  input.addEventListener(control.type === 'range' ? 'input' : 'change', () => {
+    const number = control.type === 'select' ? Number(input.value) : input.valueAsNumber;
+    let next = Number.isFinite(number) ? number : control.initial;
+    if (control.type === 'number') next = clamp(Math.round(next), control.min, control.max);
+    values[control.id] = next;
+    demo.update?.(values, control.id);
+    refresh();
+  });
+  fields.set(control.id, { input, output });
+  group.append(label, input);
+  byId('controls').append(group);
+}
+
+for (const action of demo.actions ?? []) {
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.textContent = action.label;
+  button.addEventListener('click', () => {
+    action.run.call(demo, values);
+    progress = 0;
+    updatePlayLabel();
+    refresh();
+  });
+  byId('actions').append(button);
+}
+
+function updateFields() {
+  for (const control of demo.controls) {
+    const { input, output } = fields.get(control.id);
+    input.value = values[control.id];
+    if (output) {
+      const precision = String(control.step).split('.')[1]?.length ?? 0;
+      output.value = format(values[control.id], precision) + control.unit;
+    }
+  }
+  angleInput.value = angle;
+  angleOutput.value = Math.round(angle) + '°';
+}
+
+function updateLegend() {
+  const legend = byId('legend');
+  legend.replaceChildren();
+  for (const entry of [...scene.tracks, ...(scene.legend ?? [])]) {
+    const item = document.createElement('span');
+    const swatch = document.createElement('i');
+    swatch.style.backgroundColor = entry.color;
+    item.append(swatch, entry.name);
+    legend.append(item);
+  }
+}
+
+function refresh() {
+  scene = demo.build(values);
+  project = null;
+  updateFields();
+  updateLegend();
+  draw();
+}
+
+function resize() {
+  const bounds = canvas.getBoundingClientRect();
+  const ratio = Math.min(window.devicePixelRatio || 1, 2);
+  width = bounds.width;
+  height = bounds.height;
+  project = null;
+  canvas.width = Math.round(width * ratio);
+  canvas.height = Math.round(height * ratio);
+  context.setTransform(ratio, 0, 0, ratio, 0, 0);
+  draw();
+}
+
+function createProjection() {
+  const yaw = angle * Math.PI / 180;
+  const cosine = Math.cos(yaw);
+  const sine = Math.sin(yaw);
+  const pitch = 0.6;
+  const rotate = ([x, y, z]) => [
+    x * cosine - z * sine,
+    (x * sine + z * cosine) * Math.sin(pitch) - y * Math.cos(pitch)
+  ];
+  const projected = scene.tracks.flatMap(track => track.samples.map(rotate));
+  const xs = projected.map(point => point[0]);
+  const ys = projected.map(point => point[1]);
+  const left = Math.min(...xs);
+  const right = Math.max(...xs);
+  const top = Math.min(...ys);
+  const bottom = Math.max(...ys);
+  const margin = Math.min(60, width * 0.12);
+  const zoom = Math.min((width - margin * 2) / Math.max(8, right - left), (height - 90) / Math.max(5, bottom - top));
+  return point => {
+    const [x, y] = rotate(point);
+    return [width / 2 + (x - (left + right) / 2) * zoom, height / 2 + (y - (top + bottom) / 2) * zoom];
+  };
+}
+
+function stroke(points, color, lineWidth = 1, alpha = 1) {
+  context.beginPath();
+  points.forEach((point, index) => {
+    const [x, y] = project(point);
+    if (index === 0) context.moveTo(x, y);
+    else context.lineTo(x, y);
+  });
+  context.lineCap = 'round';
+  context.lineJoin = 'round';
+  context.strokeStyle = color;
+  context.lineWidth = lineWidth;
+  context.globalAlpha = alpha;
+  context.stroke();
+  context.globalAlpha = 1;
+}
+
+function dot(point, radius, fill, outline) {
+  const [x, y] = project(point);
+  context.beginPath();
+  context.arc(x, y, radius, 0, TAU);
+  context.fillStyle = fill;
+  context.fill();
+  if (outline) {
+    context.strokeStyle = outline;
+    context.lineWidth = 1.4;
+    context.stroke();
+  }
+}
+
+function label(point, text, color = '#e5eef3', dy = -14) {
+  const [x, y] = project(point);
+  context.font = '600 13px system-ui, sans-serif';
+  context.textAlign = 'center';
+  context.textBaseline = 'middle';
+  const gap = context.measureText(text).width / 2 + 5;
+  const xSafe = clamp(x, gap, width - gap);
+  const ySafe = clamp(y + dy, 9, height - 9);
+  context.strokeStyle = '#0c1421';
+  context.lineWidth = 4;
+  context.strokeText(text, xSafe, ySafe);
+  context.fillStyle = color;
+  context.fillText(text, xSafe, ySafe);
+}
+
+function drawGrid() {
+  const points = scene.tracks.flatMap(track => track.samples);
+  const xs = points.map(point => point[0]);
+  const zs = points.map(point => point[2]);
+  const step = 2;
+  const minX = Math.floor(Math.min(-5, ...xs) / step) * step - step;
+  const maxX = Math.ceil(Math.max(5, ...xs) / step) * step + step;
+  const minZ = Math.floor(Math.min(-5, ...zs) / step) * step - step;
+  const maxZ = Math.ceil(Math.max(5, ...zs) / step) * step + step;
+  for (let x = minX; x <= maxX; x += step) {
+    stroke([[x, 0, minZ], [x, 0, maxZ]], '#33465c', 1, 0.66);
+  }
+  for (let z = minZ; z <= maxZ; z += step) {
+    stroke([[minX, 0, z], [maxX, 0, z]], '#33465c', 1, 0.66);
+  }
+  stroke([[minX, 0, 0], [maxX, 0, 0]], '#60758c', 1, 0.8);
+  stroke([[0, 0, minZ], [0, 0, maxZ]], '#60758c', 1, 0.8);
+  stroke([ORIGIN, [0, 3, 0]], '#60758c', 1, 0.8);
+  label([maxX, 0, 0], 'X', '#9bb0c4');
+  label([0, 3, 0], 'Y', '#9bb0c4');
+  label([0, 0, maxZ], 'Z', '#9bb0c4', 12);
+}
+
+function updateMetrics(markers) {
+  const percent = Math.round(progress * 100);
+  progressInput.value = Math.round(progress * 1000);
+  progressInput.setAttribute('aria-valuetext', percent + ' %');
+  if (readout.textContent !== percent + ' %') readout.textContent = percent + ' %';
+  const track = scene.tracks[0];
+  const rows = demo.metrics?.(scene, progress, values, markers) ?? [
+    ['Longitud de la curva', units(track.total)],
+    ['Puntos de control', String(track.points.length)]
+  ];
+  rows.forEach(([term, detail], index) => {
+    let row = metricList.children[index];
+    if (!row) {
+      row = document.createElement('div');
+      row.append(document.createElement('dt'), document.createElement('dd'));
+      metricList.append(row);
+    }
+    if (row.firstElementChild.textContent !== term) row.firstElementChild.textContent = term;
+    if (row.lastElementChild.textContent !== detail) row.lastElementChild.textContent = detail;
+  });
+}
+
+function draw() {
+  if (!scene || !width || !context) return;
+  project ??= createProjection();
+  context.clearRect(0, 0, width, height);
+  drawGrid();
+  const ordered = [...scene.tracks].sort((a, b) => Number(Boolean(b.muted)) - Number(Boolean(a.muted)));
+  for (const track of ordered) {
+    stroke(track.samples, track.color, 10, track.muted ? 0.025 : 0.09);
+    stroke(track.samples, track.color, track.muted ? 1.65 : 2.6, track.muted ? 0.7 : 1);
+    if (showNodes.checked) {
+      for (const point of track.points) dot(point, 3, '#0c1421', track.color);
+    }
+  }
+  const route = scene.tracks[scene.active ?? 0];
+  if (!scene.editable) {
+    const start = route.points[0];
+    dot(start, 4, '#0c1421', route.color);
+    label(start, 'Inicio', '#d9e7ef', 17);
+    if (!route.closed && !scene.pins && scene.active === undefined) {
+      const end = route.points[route.points.length - 1];
+      dot(end, 4, '#0c1421', route.color);
+      label(end, 'Fin', '#d9e7ef', 17);
+    }
+  }
+  const markers = demo.markers?.(scene, progress, values) ?? defaultMarkers(scene, progress);
+  for (const marker of markers) {
+    if (scene.showHeight) {
+      const [x, , z] = marker.point;
+      stroke([[x, 0, z], marker.point], '#cfeada', 1.5, 0.8);
+      dot([x, 0, z], 3, '#0c1421', '#cfeada');
+    }
+    dot(marker.point, (marker.radius ?? 6.5) + 2.5, '#0c1421');
+    dot(marker.point, marker.radius ?? 6.5, marker.color);
+    if (marker.label) label(marker.point, marker.label, marker.color, marker.dy);
+  }
+  for (const pin of scene.pins ?? []) {
+    dot(pin.point, 5, '#0c1421', pin.color);
+    label(pin.point, pin.label, pin.color, 18);
+  }
+  updateMetrics(markers);
+}
+
+function updatePlayLabel() {
+  playButton.textContent = playing ? 'Pausar' : progress >= 1 ? 'Repetir' : 'Reproducir';
+}
+
+function stop() {
+  playing = false;
+  cancelAnimationFrame(frame);
+  lastTime = null;
+  updatePlayLabel();
+}
+
+function animate(now) {
+  if (!playing) return;
+  if (lastTime !== null) {
+    const delta = Math.min(now - lastTime, 100);
+    progress += delta / ((values.seconds ?? 8) * 1000);
+  }
+  lastTime = now;
+  if (progress >= 1) {
+    progress = demo.repeat ? wrap(progress) : 1;
+    if (!demo.repeat) stop();
+  }
+  draw();
+  if (playing) frame = requestAnimationFrame(animate);
+}
+
+function play() {
+  if (progress >= 1) progress = 0;
+  playing = true;
+  lastTime = null;
+  updatePlayLabel();
+  frame = requestAnimationFrame(animate);
+}
+
+function setAngle(next) {
+  angle = clamp(Math.round(next), -180, 180);
+  project = null;
+  angleInput.value = angle;
+  angleOutput.value = angle + '°';
+  draw();
+}
+
+playButton.addEventListener('click', () => {
+  if (playing) stop();
+  else play();
+});
+progressInput.addEventListener('input', () => {
+  stop();
+  progress = Number(progressInput.value) / 1000;
+  updatePlayLabel();
+  draw();
+});
+angleInput.addEventListener('input', () => setAngle(Number(angleInput.value)));
+showNodes.addEventListener('change', draw);
+canvas.addEventListener('keydown', event => {
+  if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
+    event.preventDefault();
+    setAngle(angle + (event.key === 'ArrowLeft' ? -5 : 5));
+  }
+});
+canvas.addEventListener('pointerdown', event => {
+  if (event.button !== 0 || drag) return;
+  drag = { id: event.pointerId, x: event.clientX, y: event.clientY, angle, moved: false };
+  canvas.setPointerCapture(event.pointerId);
+});
+canvas.addEventListener('pointermove', event => {
+  if (!drag || drag.id !== event.pointerId) return;
+  const dx = event.clientX - drag.x;
+  if (Math.abs(dx) > 5) drag.moved = true;
+  if (drag.moved) setAngle(drag.angle + dx * 0.7);
+});
+canvas.addEventListener('pointerup', event => {
+  if (!drag || drag.id !== event.pointerId) return;
+  if (!drag.moved && Math.abs(event.clientY - drag.y) < 6 && scene.editable && project) {
+    const bounds = canvas.getBoundingClientRect();
+    const pointer = [event.clientX - bounds.left, event.clientY - bounds.top];
+    const distances = scene.pins.map(pin => distance(project(pin.point), pointer));
+    const minimum = Math.min(...distances);
+    if (minimum <= 14) {
+      values.selected = distances.indexOf(minimum);
+      demo.update?.(values, 'selected');
+      refresh();
+    }
+  }
+  drag = null;
+});
+canvas.addEventListener('lostpointercapture', () => { drag = null; });
+document.addEventListener('visibilitychange', () => {
+  lastTime = null;
+  if (document.hidden && playing) stop();
+});
+reducedMotion.addEventListener('change', event => {
+  if (event.matches && playing) stop();
+});
+
+if (context) {
+  refresh();
+  resize();
+  new ResizeObserver(resize).observe(canvas);
+  if (!reducedMotion.matches) play();
+} else {
+  byId('note').textContent = 'Este navegador no admite Canvas 2D.';
+  playButton.disabled = true;
+}
+
+for (const thumbnail of document.querySelectorAll('canvas[data-shape]')) {
+  const ctx = thumbnail.getContext('2d');
+  if (!ctx) continue;
+  const [lines, palette] = JSON.parse(thumbnail.dataset.shape);
+  ctx.lineWidth = 1.8;
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
+  lines.forEach((points, index) => {
+    ctx.beginPath();
+    points.forEach(([x, y], node) => {
+      if (node) ctx.lineTo(x, y);
+      else ctx.moveTo(x, y);
+    });
+    ctx.strokeStyle = palette[index];
+    ctx.stroke();
+  });
+}
+
+if (location.protocol === 'file:') {
+  document.querySelectorAll('a[download]').forEach(link => { link.hidden = true; });
+}
+  </script>
+</body>
+</html>
