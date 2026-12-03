@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Diez animaciones interactivas de trayectorias 3D con curvas Catmull–Rom y Canvas 2D.">
+  <title>Laboratorio de trayectorias · Animaciones JS</title>
+  <link rel="stylesheet" href="./estilos.css">
+  <script type="module" src="./laboratorio.mjs"></script>
+</head>
+<body>
+  <a class="skip" href="#principal">Saltar al contenido</a>
+  <header class="site-header">
+    <div class="shell header-inner">
+      <a class="brand" href="./"><span class="brand-mark" aria-hidden="true"></span> Animaciones JS</a>
+      <nav aria-label="Colección original">
+        <a href="../index.html">Ver originales</a>
+        <a class="download" href="../trayectorias-html.zip" download>Descargar ZIP</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="principal" class="shell">
+    <header class="intro">
+      <h1>Laboratorio de <span>trayectorias</span></h1>
+      <p>Explora cómo las curvas Catmull–Rom describen el movimiento en tres dimensiones.</p>
+    </header>
+
+    <noscript>
+      <p>Activa JavaScript para usar el laboratorio. También puedes consultar la <a href="../index.html#ejemplos">colección original</a>.</p>
+    </noscript>
+    <p id="error" class="message" role="alert" hidden></p>
+
+    <div id="workspace" class="workspace" hidden>
+      <nav class="scenarios panel" aria-labelledby="scenarios-title">
+        <h2 id="scenarios-title">Escenarios</h2>
+        <ul id="scenarios"></ul>
+      </nav>
+
+      <section class="viewport panel" aria-labelledby="scene-name">
+        <header class="scene-header">
+          <h2 id="scene-name" tabindex="-1"></h2>
+          <p id="description"></p>
+        </header>
+        <div class="stage">
+          <canvas id="backdrop" aria-hidden="true"></canvas>
+          <canvas id="graph" aria-label="Vista de la trayectoria en los ejes X, Y y Z"
+                  aria-describedby="note graph-help" tabindex="0">
+            Usa los parámetros y las mediciones para explorar la trayectoria.
+          </canvas>
+        </div>
+        <div id="legend" class="legend" aria-label="Leyenda"></div>
+        <div class="transport">
+          <button id="play" type="button" data-state="paused"><span>Reproducir</span></button>
+          <label class="sr-only" for="progress">Progreso de la reproducción</label>
+          <input id="progress" type="range" min="0" max="1000" value="0">
+          <span id="percent" aria-hidden="true">0 %</span>
+        </div>
+        <div class="scene-notes">
+          <p id="note"></p>
+          <p id="graph-help">Arrastra o usa las flechas izquierda y derecha para girar la vista.</p>
+        </div>
+      </section>
+
+      <aside class="settings panel" aria-labelledby="settings-title">
+        <h2 id="settings-title">Parámetros</h2>
+        <div id="controls" class="controls"></div>
+        <div id="actions" class="actions"></div>
+        <section aria-labelledby="view-title">
+          <h3 id="view-title">Vista</h3>
+          <div class="control">
+            <label for="angle">Giro <span id="angle-value" aria-hidden="true">16°</span></label>
+            <input id="angle" type="range" min="-180" max="180" value="16">
+          </div>
+          <label class="check" id="nodes-option"><input id="show-nodes" type="checkbox" checked> Mostrar puntos de control</label>
+        </section>
+        <section aria-labelledby="metrics-title">
+          <h3 id="metrics-title">Mediciones</h3>
+          <dl id="metrics"></dl>
+        </section>
+      </aside>
+    </div>
+  </main>
+
+  <footer class="shell site-footer">
+    <span>© 2026 James Rios</span>
+    <a href="https://github.com/James20i789/Animaciones-JS">Código en GitHub</a>
+  </footer>
+</body>
+</html>
