@@ -9,12 +9,20 @@ Los escenarios muestran una ruta aleatoria, una ruta con destino, una comparaci�
 
 Para ejecutar el laboratorio en local, inicia `python3 -m http.server 3000` desde la raíz del repositorio y abre [el laboratorio local](http://localhost:3000/laboratorio/). No requiere instalar dependencias.
 
-## Hecho por
+## Autor
 
-<a href="https://github.com/James20i789"><img src="https://avatars.githubusercontent.com/u/197356014?v=4" width="64" height="64" alt="Avatar de James Rios"></a>
+<table>
+  <tr>
+    <td align="center" valign="middle" width="120">
+      <a href="https://github.com/James20i789"><img src="https://avatars.githubusercontent.com/u/197356014?v=4" width="92" height="92" alt="Avatar de James Rios"></a>
+    </td>
+    <td valign="middle">
+      <strong><code> JamesRios</code></strong><br>
+      Programador en formación <strong> | Desarrollo de segmentos visuales y animaciones interactivas en HTML y JavaScript.. </strong>.
+      <br><br>
+      <a href="https://github.com/James20i789">@James20i789</a> · <a href="https://www.instagram.com/jamechouu.rs__/">Instagram</a> · <a href="https://web.facebook.com/james.alfredo.3979489/">Facebook</a>
+    </td>
+  </tr>
+</table>
 
-© 2026 **James Rios** · [@James20i789 en GitHub](https://github.com/James20i789)
-
-Programador en formación. Desarrollo de segmentos visuales y animaciones interactivas en HTML y JavaScript.
-
-[Instagram](https://www.instagram.com/jamechouu.rs__/) · [Facebook](https://web.facebook.com/james.alfredo.3979489/)
+<sub>© 2026 James Rios</sub>
