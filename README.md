@@ -18,7 +18,7 @@ Para ejecutar el laboratorio en local, inicia `python3 -m http.server 3000` desd
     </td>
     <td valign="middle">
       <strong><code> JamesRios</code></strong><br>
-      Programador en formación <strong> | Desarrollo de segmentos visuales y animaciones interactivas en HTML y JavaScrip </strong>.
+      Programador en formación <strong> | Desarrollo de segmentos visuales y animaciones interactivas en HTML y JavaScript </strong>.
       <br><br>
       <a href="https://github.com/James20i789">@James20i789</a> · <a href="https://www.instagram.com/jamechouu.rs__/">Instagram</a> · <a href="https://web.facebook.com/james.alfredo.3979489/">Facebook</a>
     </td>
